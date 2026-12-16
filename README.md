@@ -4,6 +4,35 @@ Jeden instalátor a launcher pro Craft App Suite na Android tabletu. Výchozí z
 
 **[Stáhnout Craft Hub](https://raw.githubusercontent.com/Jirkas-prog/artcraft_android/main/apk/craft-hub-10002.apk)**
 
+[![Illustration of the Craft Hub catalog with its twelve Android editors](docs/previews/artcraft_android.webp)](docs/previews/artcraft_android.webp)
+
+_Illustration of Craft Hub on a tablet. The editors are experimental ARM64 ports._
+
+<details>
+<summary>Explore all 12 editors</summary>
+
+These illustrations show sample projects. Select any image to enlarge it.
+
+| CADCraft | VectorCraft | PhotoCraft |
+| --- | --- | --- |
+| [![A dimensioned mechanical part in the 3D viewport](docs/previews/cadcraft.webp)](docs/previews/cadcraft.webp) | [![A fox logo with a selected vector path](docs/previews/vectorcraft.webp)](docs/previews/vectorcraft.webp) | [![A flower illustration with separate paint layers](docs/previews/photocraft.webp)](docs/previews/photocraft.webp) |
+
+| LightCraft | DesignCraft | PdfCraft |
+| --- | --- | --- |
+| [![A landscape with exposure controls and a histogram](docs/previews/lightcraft.webp)](docs/previews/lightcraft.webp) | [![A two-page magazine layout](docs/previews/designcraft.webp)](docs/previews/designcraft.webp) | [![A highlighted passage in a PDF with a map](docs/previews/pdfcraft.webp)](docs/previews/pdfcraft.webp) |
+
+| FilmCraft | EffectCraft | SoundCraft |
+| --- | --- | --- |
+| [![A sunset scene and a video editing timeline](docs/previews/filmcraft.webp)](docs/previews/filmcraft.webp) | [![A motion graphics composition with keyframes](docs/previews/effectcraft.webp)](docs/previews/effectcraft.webp) | [![Audio waveforms and a multitrack mixer](docs/previews/soundcraft.webp)](docs/previews/soundcraft.webp) |
+
+| WordCraft | GridCraft | DeckCraft |
+| --- | --- | --- |
+| [![A formatted document with headings and paragraphs](docs/previews/wordcraft.webp)](docs/previews/wordcraft.webp) | [![A spreadsheet with a chart of electricity use](docs/previews/gridcraft.webp)](docs/previews/gridcraft.webp) | [![A solar energy presentation with slide thumbnails](docs/previews/deckcraft.webp)](docs/previews/deckcraft.webp) |
+
+</details>
+
+[Browse the full project catalog](https://github.com/Jirkas-prog/Jirkas-prog/blob/main/catalog.md)
+
 ## Instalace a používání
 
 1. Nainstalujte pouze hlavní APK **Craft Hub**. Vyžaduje Android 10 nebo novější; cílovým tabletem je Samsung Galaxy Tab S9.
