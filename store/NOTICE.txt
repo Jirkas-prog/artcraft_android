@@ -1,0 +1,14 @@
+Jirka Store artwork for Craft community builds
+
+The Craft Hub icon is rendered from launcher/res/drawable/hub_icon.xml.
+Its original four-tile design is by Craft Hub contributors under the MIT license.
+See the LICENSE file in the repository root.
+
+The twelve editor icons are from launcher/res/drawable/*craft.png.
+ArtCraft Team and the respective Craft app contributors supplied these
+icons under MIT OR Apache-2.0. See ATTRIBUTION.md and the corresponding
+license and attribution notices in licenses/suite/<app>/.
+
+Previews are JPEG exports of the existing illustrations in docs/previews/.
+The app names belong to their respective authors. These APKs are
+community builds and do not imply endorsement by the upstream projects.
