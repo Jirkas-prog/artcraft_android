@@ -1,49 +1,49 @@
-# Sestavení a publikování
+# Building and publishing
 
 ## Craft Hub
 
-Nativní Java aplikace používá pouze Android SDK; nemá externí knihovny za běhu, Gradle, webview ani server. Potřebujete Python 3.11+, JDK 17 nebo novější, Android SDK platformu 35 a build-tools 35.0.0. `ANDROID_HOME` ukazuje na SDK.
+Craft Hub is a native Java app that uses only the Android SDK. It requires no external runtime libraries, Gradle, WebView or server. To build it, install Python 3.11 or later, JDK 17 or later, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory.
 
 ```bash
 export ANDROID_HOME=/opt/craft-android/sdk
-export CRAFT_SIGNING_KEY=/cesta/mimo/repozitar/artcraft-builder.jks
-export CRAFT_SIGNING_PASSWORD_FILE=/cesta/mimo/repozitar/.keystore-password
+export CRAFT_SIGNING_KEY=/path/outside/repository/artcraft-builder.jks
+export CRAFT_SIGNING_PASSWORD_FILE=/path/outside/repository/.keystore-password
 python3 tools/build_launcher.py
 ```
 
-Heslo v souboru je heslo keystore; privátní klíč používá stejné heslo. Výsledek je v ignorované složce `build/`. Pro aktualizace používejte **stejný klíč** jako pro již vydané APK. Nový náhodný klíč neumožní aktualizovat stávající instalace. Heslo se nepředává v příkazové řádce ani nevypisuje do protokolu.
+The password file contains the keystore password. The private key uses the same password. The build writes the APK to `build/`, which Git ignores. **Use the same signing key as the published APKs.** A new key would prevent updates to existing installations. The build keeps the password out of command-line arguments and logs.
 
-Verze launcheru je v `launcher/version.json`. Při každém publikovaném sestavení zvyšte `versionCode` a odpovídajícím způsobem `versionName`. Testovací starší sestavení lze vytvořit přes `--version-code 9999 --version-name 0.9.9`; nepatří do publikovaného katalogu.
+The launcher version lives in `launcher/version.json`. Increment `versionCode` and update `versionName` for every published build. To test an upgrade, you can build an older version with `--version-code 9999 --version-name 0.9.9`. Keep that test build out of the published catalog.
 
-## Testy
+## Tests
 
 ```bash
-sudo apt-get install libandroid-json-java  # pouze pro testy v hostitelské JVM
+sudo apt-get install libandroid-json-java  # host JVM tests only
 python3 tools/test.py
 ```
 
-Test spouští skutečný parser a downloader. Zahrnuje neplatné zdroje a přesměrování, číselné rozsahy, cizí podpis, duplicity, pořadí vlastní aktualizace, návrat na starší verzi, poškozené nebo zkrácené APK, navazování HTTP Range, server ignorující Range, kontrolu celého hashovaného souboru včetně uloženého začátku, blokované čtení při zrušení a okamžité nové stahování. Síťové odpovědi jsou v testu řízené; aplikace nemá žádný testovací HTTP server ani výjimku z HTTPS kontroly.
+The tests run the production parser and downloader against controlled responses. They cover invalid sources and redirects, numeric ranges, an untrusted signature, duplicates, self-update ordering, downgrade attempts, corrupt or truncated APKs, HTTP Range requests, servers that ignore Range, verification of the full file including the cached prefix, cancellation of a blocked read and an immediate replacement download. The app contains no test HTTP server or exception to HTTPS validation.
 
-Před vydáním ověřte i Android běh: první instalaci, odmítnuté oprávnění, potvrzení/zrušení instalátoru, přepnutí do pozadí, restart aplikace, hromadnou aktualizaci a vlastní aktualizaci ze staršího APK. Hostitelský test nenahrazuje systémový instalátor.
+Before release, test the Android workflow as well. Check first-time installation, denied permissions, accepting and canceling the system installer, moving the app to the background, restarting, updating multiple apps and updating Craft Hub from an older APK. Host tests cannot exercise the Android installer.
 
-## APK sady a katalog
+## Suite APKs and catalog
 
-Craft aplikace byly sestaveny z revizí v `sources.json` pomocí komunitního [artcraft-android builderu](https://github.com/MostafaXS1/artcraft-android). Jejich původní sestavení a pracovní prostředí zůstává samostatně; tento repozitář hostuje hotové APK a zdroj launcheru.
+The Craft apps were built from the revisions in `sources.json` using the community [artcraft-android builder](https://github.com/MostafaXS1/artcraft-android). The original builds and development environment are maintained separately. This repository hosts the finished APKs and the launcher source.
 
-Dotyková úprava `touch1` je reprodukovatelná pomocí [android-port/apply.py](android-port/apply.py), společného modulu a patchů jednotlivých pláten. Zapojení do builderu a testy popisuje [android-port/README.md](android-port/README.md). Verzi zvyšujte v Android obalu v `[package].version`; používaný `cargo-apk2` odmítá `version_code` a `version_name` zapsané přímo do Android metadata.
+You can reproduce the `touch1` changes using [android-port/apply.py](android-port/apply.py), the shared gesture module and the individual canvas patches. See [android-port/README.md](android-port/README.md) for builder integration and tests. Increment `[package].version` in the Android wrapper. The version of `cargo-apk2` used here rejects `version_code` and `version_name` specified directly in Android metadata.
 
-Import nových, již podepsaných APK:
+### Import signed APKs
 
 ```bash
-python3 tools/publish_catalog.py /slozka/s/novymi-apk
+python3 tools/publish_catalog.py /path/to/new-apks
 python3 tools/publish_catalog.py build/craft-hub-10002.apk
 python3 tools/test.py
 ```
 
-Nástroj ověřuje podpis, metadata i architekturu, kopíruje APK do `apk/<aplikace>-<versionCode>.apk` a vytváří `catalog.json`, `SHA256SUMS.txt` a vložený offline katalog. Odmítne cizí certifikát, snížení verze nebo změnu obsahu již vydané číselné verze. Identifikátor balíčku se při aktualizaci nesmí změnit. Před přestavením Craft APK zvyšte verzi Android obalu, ze které `cargo-apk2` odvodí vyšší `versionCode`.
+The tool verifies signatures, metadata and CPU architecture. It copies each APK to `apk/<app>-<versionCode>.apk` and generates `catalog.json`, `SHA256SUMS.txt` and the embedded offline catalog. It rejects a different signing certificate, downgrades and changes to a previously published version code. Keep the package ID unchanged across updates. Before rebuilding a Craft APK, increment the Android wrapper version so `cargo-apk2` generates a higher `versionCode`.
 
-Katalog a nová APK odešlete v **jednom commitu** do `main`, aby se neobjevily odkazy na dosud neexistující soubory. Starší soubory mají neměnné cesty, takže dříve načtený katalog dál funguje. APK jsou v běžném Gitu, každé pod 100 MiB; nejde o Git LFS ukazatele. Historie binárních verzí bude repozitář postupně zvětšovat. Pro výrazně větší APK bude nutné upravit katalog/downloader pro release assets a limity.
+Publish the catalog and new APKs to `main` in **one commit** so that every link works as soon as the catalog appears. Older files keep their original paths so previously downloaded catalogs still work. Each APK is under 100 MiB and stored directly in Git. These files are not Git LFS pointers. Retaining past binaries increases the repository size over time. Substantially larger APKs would require changes to the catalog, downloader and size limits to support release assets.
 
-Při vydání nové verze Craft Hubu aktualizujte také přímý instalační odkaz v README. Publikování je běžný `git add`, `git commit`, `git push origin main`; skript sám nic neodesílá.
+For each new Craft Hub release, update the direct download link in the README too. Stage the reviewed files with `git add`, commit with `git commit` and publish with `git push origin main`. The script does not push changes.
 
-Nikdy nepřidávejte keystore, hesla, přístupové tokeny nebo obsah soukromých uživatelských dokumentů do Gitu. `.gitignore` chrání běžné názvy podpisových souborů; klíč uchovávejte mimo pracovní kopii.
+Keep keystores, passwords, access tokens and private document contents out of Git. The `.gitignore` file covers common signing filenames. Store the key outside the working copy.

@@ -1,45 +1,47 @@
-# Dotykové ovládání Android portů
+# Touch controls for the Android ports
 
-PdfCraft **0.9.2-tablet2** navazuje na společná gesta `touch1`. Android rozhraní má větší záložky a zavírací tlačítka, posuvný řádek režimů a spodní navigaci dokumentu místo dlouhé pravé lišty. Hlavní ovládací plochy mají 48 bodů při výchozím měřítku rozhraní; ručně zmenšené měřítko je zmenší také. Další nástroje jsou dostupné vodorovným posunem lišty. Postranní panely se vybírají prvním tlačítkem spodní navigace.
+PdfCraft **0.9.2-tablet2** builds on the shared `touch1` gestures. The Android interface has larger tabs and close buttons, a scrollable mode bar and document navigation at the bottom in place of the long right-hand toolbar. Primary touch targets measure 48 points at the default UI scale. Reducing the scale also makes the targets smaller. Swipe horizontally along a toolbar to reach additional tools. The first button on the bottom bar opens the side panel selector.
 
-Zadávání stránky i přesného zoomu zůstává zachované. Názvy všech stránek se už nekopírují každý snímek, ale pouze při potvrzení zadané stránky. Záložky používají původní přepínání, přesouvání i kontrolu neuložených změn. Změna se týká Android chrome PdfCraftu, nikoli všech jeho dialogů ani ostatních editorů.
+You can still enter a page number and an exact zoom level. PdfCraft now copies the page labels only when you submit a page number, instead of on every frame. Tabs retain their existing switching, reordering and unsaved-change checks. The layout changes apply to the main Android controls in PdfCraft. Other editors and some dialogs still use their original layouts.
 
-V témže vydání je opravené dokončení zápisu do Android dokumentů. Společná funkce zápisu PdfCraftu po uložení pracovní kopie zavolá Android provider a teprve úspěch dovolí hlášku „Saved“ a označení dokumentu jako uloženého. Odmítnutí zápisu se vrátí jako chyba; dokument zůstane upravený pro další pokus nebo Uložit jako. Platí pro soubory otevřené systémem, výběrem v aplikaci i nové cíle. Zápis do vzdáleného či jiného SAF provideru nemá obecný příslib atomického nahrazení souboru; chování při přerušení závisí také na provideru.
+This release also fixes how PdfCraft saves Android documents. After saving the working copy, the shared save routine calls the Android document provider. PdfCraft displays **Saved** and clears the unsaved-changes flag only after the provider confirms the write. If the provider rejects the write, PdfCraft reports the error and keeps the changes so you can retry or use **Save As**. This applies to files opened through Android, files selected in the app and new destinations. Providers that use the Storage Access Framework (SAF), including remote providers, cannot all guarantee atomic replacement. Recovery after an interrupted write depends on the provider.
 
-Úprava `touch1` používá stejné vstupní rozpoznávání ve všech 12 Craft APK:
+All 12 Craft APKs use the same `touch1` gesture recognizer.
 
-- Krátké klepnutí zůstává kliknutím.
-- Tažení jedním prstem posouvá obsah. Pohyb větší než 8 bodů před uplynutím 500 ms zahájí posun a už nemůže přejít do výběru.
-- Podržení alespoň 500 ms zahájí tažení levým tlačítkem: výběr textu/buněk/objektů nebo práci právě zvoleného nástroje.
-- Dva prsty současně přibližují podle své vzdálenosti a posouvají podle pohybu středu. Zvednutí jednoho prstu nepřepne gesto na výběr.
-- S Pen a myš si zachovávají okamžitý vstup. Tlak pera se předává dál.
+- A short tap acts as a click.
+- Drag one finger to pan. Moving more than 8 points within the first 500 ms starts a pan. That gesture cannot turn into a selection.
+- Hold for at least 500 ms to start a left-button drag. Use it to select text, cells or objects, or to apply the active tool.
+- With two fingers, change the distance between them to zoom and move their midpoint to pan. Lifting one finger does not start a selection.
+- The S Pen and mouse respond immediately. The app also receives pen pressure.
 
-Posun respektuje hranice dokumentu a příslušného panelu. Není-li co posouvat, pohled zůstane na hranici.
+Panning stops at the boundaries of the document and its panel. If there is no more content in that direction, the view stays at the edge.
 
-## Sestavení
+## Build
 
-Základní revize aplikací a builderu jsou v `../sources.json`. Soubor `release.json` uvádí verze **Android obalů**, nikoli nové verze upstream knihoven. Vyšší patch verze obalu zvyšuje Android versionCode o jedna; přípona `-touch1` odlišuje úpravu. `cargo-apk2` nepřipouští ruční `version_code` ani `version_name` v Android metadata.
+See `../sources.json` for the base revisions of the apps and builder. The versions in `release.json` refer to the **Android wrappers**. The upstream library versions remain unchanged. Incrementing the wrapper patch version raises the Android `versionCode` by one. The `-touch1` suffix identifies the gesture changes. `cargo-apk2` rejects manually specified `version_code` and `version_name` in the Android metadata.
 
-V builderu po vygenerování launcheru a kopírování vendor knihoven, před podpisem a kompilací, spusťte:
+Run this command after the builder generates the launcher and copies the vendored libraries, before compiling and signing.
 
 ```bash
-python3 /cesta/artcraft_android/android-port/apply.py "$ROOT" "$APP"
+python3 /path/to/artcraft_android/android-port/apply.py "$ROOT" "$APP"
 ```
 
-`$ROOT` je kořen komunitního builderu a `$APP` např. `photocraft`. Zachovejte předchozí integrační opravy builderu (zejména inicializaci přehrávání SoundCraftu) a stejný privátní podpisový klíč. Skript:
+Set `$ROOT` to the root directory of the community builder and `$APP` to an app ID such as `photocraft`. Keep the existing builder integration fixes, especially SoundCraft playback initialization, and use the same private signing key.
 
-1. Ověří a použije příslušný patch UI z `patches/`. Při neočekávaném obsahu odmítne pokračovat.
-2. V Android backendu winit rozliší pero a prst. V egui-winit vypne okamžité převádění prstu na levé tlačítko.
-3. Do generovaného Android obalu přidá společný `gestures/android_touch.rs` a jeho raw-input hook.
-4. Nastaví explicitní verzi Android obalu z `release.json`.
+The script performs four steps.
 
-Pro PdfCraft také kopíruje `tablet/pdf_chrome.rs`, `tablet/tablet_layout.rs` a `saving/save_bridge.rs` do UI crate a připojí Android zapisovací callback. Patch v `patches/pdfcraft.patch` zapíná tabletové lišty a dokončení zápisu jen na Androidu. Desktopové sestavení dál používá původní lišty a zápis.
+1. Check and apply the matching UI patch from `patches/`. Stop if the source differs from the expected content.
+2. Distinguish pen input from finger input in the winit Android backend. Disable immediate conversion of finger touches to left-button presses in egui-winit.
+3. Add the shared `gestures/android_touch.rs` module and its raw input hook to the generated Android wrapper.
+4. Set the Android wrapper version from `release.json`.
 
-Spuštění je opakovatelné. PhotoCraft a VectorCraft používají kopie svých speciálních adaptérů ve `source/<app>/apps/<app>-android`, ostatní generovaný shell ve stejném rozložení. PdfCraft a LightCraft již umějí současný posun a zoom; potřebují společný vstup, nikoli patch hlavního plátna.
+For PdfCraft, the script also copies `tablet/pdf_chrome.rs`, `tablet/tablet_layout.rs` and `saving/save_bridge.rs` into the UI crate and registers the Android write callback. The patch in `patches/pdfcraft.patch` enables the tablet toolbars and write confirmation on Android only. Desktop builds keep the original toolbars and save behavior.
 
-Kompilujte release ARM64 s NDK r28c a 16KB ELF zarovnáním jako původní vydání. Hotová APK importujte přes `../tools/publish_catalog.py`; publikované cesty a versionCode nikdy nepřepisujte jiným obsahem.
+You can rerun the script safely. PhotoCraft and VectorCraft use copies of their custom adapters in `source/<app>/apps/<app>-android`. The other editors use a generated shell in the same directory layout. PdfCraft and LightCraft already support simultaneous panning and zooming, so only the shared input handling is needed for their main canvases.
 
-## Ověření
+Build the ARM64 release with NDK r28c and 16 KB ELF alignment, as in the original release. Import the finished APKs with `../tools/publish_catalog.py`. Never reuse a published path or `versionCode` for different content.
+
+## Verification
 
 ```bash
 cargo test --locked --manifest-path android-port/gestures/Cargo.toml
@@ -49,17 +51,17 @@ cargo clippy --locked --manifest-path android-port/tablet/Cargo.toml --all-targe
 cargo test --locked --manifest-path android-port/saving/Cargo.toml
 cargo clippy --locked --manifest-path android-port/saving/Cargo.toml --all-targets -- -D warnings
 python3 tools/test.py
-python3 android-port/tests/verify_release.py /cesta/builder/output
+python3 android-port/tests/verify_release.py /path/to/builder/output
 ```
 
-Testovací crate používá stejný zdroj jako APK. Kontroluje klepnutí, posun, čas podržení, přechod jednoho/dvou prstů, zrušení, ztrátu fokusu, neplatné souřadnice a průchod pera. Test s opravdovým `egui::InputState` ověřuje současný zoom a přesný posun bez stisknutého tlačítka.
+The gesture test crate uses the same source as the APKs. It checks taps, pans, hold timing, transitions between one and two fingers, cancellation, focus loss, invalid coordinates and pen input. A test using a real `egui::InputState` checks simultaneous zooming and precise panning with no button pressed.
 
-Crate `tablet` testuje stejný posuvný řádek, který používá APK, při šířkách 240, 360, 600 a 1200 bodů. Integrační testy posílají události přes produkční filtr gest: tažení posune nástroje bez kliknutí a krátké klepnutí aktivuje tlačítko.
+The `tablet` crate tests the same scrollable row used in the APK at widths of 240, 360, 600 and 1200 points. Integration tests send events through the production gesture filter. Dragging scrolls the tools without clicking, while a short tap activates the button.
 
-`tests/GestureProbe.java` je samostatná QA instrumentace pro **izolovaný emulátor**, není součástí distribuovaných aplikací. Sestavení: `python3 android-port/tests/build_probe.py`. Výsledek je ignorované `build/gesture-qa.apk`. Po instalaci do testovacího emulátoru lze například použít:
+`tests/GestureProbe.java` is a separate test instrument for an **isolated emulator**. The distributed apps do not include it. Build it with `python3 android-port/tests/build_probe.py`. Git ignores the resulting `build/gesture-qa.apk`. After installing it on the test emulator, you can run a pinch gesture with this command.
 
 ```bash
 adb -s emulator-5554 shell am instrument -w -e mode pinch -e x 900 -e y 600 -e dx -100 -e dy -100 -e scale 1.6 cz.jirkas.craftgestureprobe/.GestureProbe
 ```
 
-Režimy jsou `tap`, `swipe`, `hold` (650 ms před tažením) a `pinch`. Souřadnice jsou fyzické pixely a musí ležet na právě testovaném obsahu. Instrumentace pouze doručuje vstup; úspěšné doručení samo o sobě nepotvrzuje správné chování aplikace, které je potřeba ověřit zvlášť.
+The available modes are `tap`, `swipe`, `hold` (650 ms before dragging) and `pinch`. Coordinates are physical pixels and must lie within the content under test. The probe only delivers input. Check the app's response separately.

@@ -1,8 +1,8 @@
-# Craft Hub pro Android
+# Craft Hub for Android
 
-Jeden instalátor a launcher pro Craft App Suite na Android tabletu. Výchozí zdroj je tento veřejný repozitář, větev **main**. Aplikace načítá `catalog.json`, zkontroluje dostupné verze, stáhne podepsané APK ze složky `apk/` a předá je systémovému instalátoru. Nainstalované aplikace lze z Craft Hubu rovnou otevřít.
+Craft Hub installs and opens the Craft App Suite on Android tablets. By default, it reads `catalog.json` from the **main** branch of this public repository, checks for updates, downloads signed APKs from `apk/` and hands them to the Android installer.
 
-**[Stáhnout Craft Hub](https://raw.githubusercontent.com/Jirkas-prog/artcraft_android/main/apk/craft-hub-10002.apk)**
+**[Download Craft Hub](https://raw.githubusercontent.com/Jirkas-prog/artcraft_android/main/apk/craft-hub-10002.apk)**
 
 [![Illustration of the Craft Hub catalog with its twelve Android editors](docs/previews/artcraft_android.webp)](docs/previews/artcraft_android.webp)
 
@@ -33,59 +33,59 @@ These illustrations show sample projects. Select any image to enlarge it.
 
 [Browse the full project catalog](https://github.com/Jirkas-prog/Jirkas-prog/blob/main/catalog.md)
 
-## Instalace a používání
+## Install and use Craft Hub
 
-1. Nainstalujte pouze hlavní APK **Craft Hub**. Vyžaduje Android 10 nebo novější; cílovým tabletem je Samsung Galaxy Tab S9.
-2. Otevřete Craft Hub a zvolte **Nainstalovat vše**, případně jednotlivou aplikaci.
-3. Při první instalaci povolte systému instalaci neznámých aplikací ze zdroje Craft Hub. Potvrďte dialogy systémového instalátoru.
-4. Tlačítko **Otevřít** spouští aplikaci. Funguje i bez připojení k internetu, pokud je katalog uložený.
-5. **Obnovit** načte aktuální katalog; **Aktualizovat vše** spustí aktualizaci nainstalovaných aplikací, včetně samotného Craft Hubu.
+1. Install **Craft Hub** first. It requires Android 10 or later. The target tablet is the Samsung Galaxy Tab S9.
+2. Open Craft Hub. Choose **Install all** or select an individual app.
+3. The first time you install an editor, allow Craft Hub to install unknown apps in Android settings. Confirm the prompts from the system installer.
+4. Tap **Open** to launch an installed app. You can do this offline if Craft Hub has saved a copy of the catalog.
+5. Tap **Refresh** to reload the catalog. **Update all** updates installed apps, including Craft Hub.
 
-Jeden klik zahájí celou frontu. První instalace vyžadují systémová potvrzení. U dalších aktualizací Android může potvrzení vynechat, pokud to jeho pravidla dovolí a Craft Hub je evidovaný instalátor, nebo aktualizuje sám sebe. Aplikace vždy obsluhuje i variantu, kdy Android potvrzení vyžádá. Žádný root ani obcházení instalátoru není potřeba.
+The current Craft Hub interface is in Czech. This guide uses English translations of its button labels. One tap starts the queue. Android asks you to confirm first-time installations. For later updates, Android may skip the prompt if its policies allow this and Craft Hub is the installer of record or is updating itself. Craft Hub handles updates that require confirmation too. You don't need root access or a way around the system installer.
 
-Stahování běží jako oznámená služba i při přepnutí do jiné aplikace. Přerušenou frontu lze znovu spustit tlačítkem **Pokračovat**; již nainstalované verze se přeskočí. Vlastní aktualizace je poslední, protože Android při nahrazení APK ukončí starý proces. Poté Craft Hub znovu otevřete.
+Downloads continue in a foreground service with a notification when you switch apps. Tap **Resume** to restart an interrupted queue. Craft Hub skips versions already installed and updates itself last because Android stops the old process when it replaces the APK. Reopen Craft Hub afterwards.
 
-Od **Craft Hubu 1.0.2** se při výpadku spojení uchovává stažená část aktuálního APK. Pokračování využije HTTP Range a před instalací ověří SHA-256 celého souboru i podpis aplikace. Pokud server navázání nepodporuje nebo Android odstraní mezipaměť, stáhne se soubor znovu. **Zrušit frontu** rozpracované APK odstraní; mezipaměť uchovává nejvýše jeden aktuální balíček.
+Since **Craft Hub 1.0.2**, a dropped connection no longer discards the part of the current APK already downloaded. Craft Hub uses HTTP Range to resume, then verifies the SHA-256 of the entire file and the app signature before installation. If the server cannot resume the transfer or Android clears the cache, Craft Hub downloads the file again. **Cancel queue** removes the partial APK. The cache holds at most one package at a time.
 
-## Seznam optimalizací — 19. 10. 2026
+## Performance and usability work — October 19, 2026
 
-| Priorita | Zjištění a další krok | Stav |
+| Priority | Task | Status |
 | --- | --- | --- |
-| P1 | Navázat stahování po výpadku a ověřovat i uložený začátek souboru. | Hotovo v 1.0.2; testován timeout, zkrácený přenos, HTTP 206 i návrat serveru k HTTP 200. |
-| P1 | Odpojit zrušený přenos, uklidit cache a oddělit dobíhající práci od nové fronty. | Hotovo v 1.0.2; práce front se vykonává postupně, včetně úklidu. |
-| P1 | Obnovit stav instalací po návratu a odstranit opakované dotazy na balíčky. | Hotovo v 1.0.2; jeden dotaz místo dvou na kartu i při výběru celé sady. |
-| P1 | Doplnit kontroly obnovy, poškozené mezipaměti a souběhu zrušení/nového stažení. | Hotovo: 78 kontrol parseru a downloaderu, plus Android scénáře popsané v VALIDATION.md. |
-| P1 | Zaručit, že úspěšné uložení PDF znamená i zápis zpět do zvoleného Android dokumentu. | PdfCraft tablet2 dokončí zápis přes provider před potvrzením úspěchu; odmítnutí zachová stav neuložených změn. Stejný pracovní postup je potřeba prověřit v ostatních editorech. |
-| P2 | Zlepšit dotykové plochy editorů, klávesnici, otočení obrazovky a více oken. | Částečně hotovo: PdfCraft 0.9.2-tablet2 má větší hlavní ovládací prvky a posuvné lišty pro úzká okna. Další dialogy a editory zbývají; cíl alespoň 48 dp podle [Android doporučení](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views). |
-| P2 | Změřit start, RAM, překreslování a spotřebu při velkých dokumentech, náhledech a práci na pozadí. | Dosud chybí profilování na Tab S9. Nejsou doložena procenta možného zrychlení ani konkrétní úspora baterie. |
-| P2 | Zmenšit obsah nativních knihoven a porovnat velikost proti rychlosti filtrů/exportů. | APK sady mají celkem 470,11 MiB. Téměř vše je v `.so`, včetně vložených dat; měnit ikony nestačí. PhotoCraft a VectorCraft již používají ThinLTO a jednu codegen unit. Další změny musí mít srovnávací měření. |
-| P2 | Dokončit testy ukládání, S Penu, zvuku a návratu z pozadí ve všech 12 aplikacích; automatizovat kontroly vydání. | Gesta jsou prakticky ověřena v pěti editorech v emulátoru. Testy na fyzickém tabletu a kompletní pracovní postupy zbývají. |
+| P1 | Resume interrupted downloads and verify the portion already on disk. | Completed in 1.0.2. Tests covered timeouts, truncated transfers, HTTP 206 and a fallback to HTTP 200. |
+| P1 | Disconnect canceled transfers, clear the cache and keep unfinished work separate from the next queue. | Completed in 1.0.2. Each queue finishes its work, including cleanup, before the next one runs. |
+| P1 | Refresh installation status on return and eliminate duplicate package queries. | Completed in 1.0.2. Each card needs one query instead of two, even when selecting the whole suite. |
+| P1 | Test recovery, corrupt cached data and a new download started during cancellation. | Completed. The parser and downloader passed 78 checks. See [Android test results](VALIDATION.md) for additional scenarios. |
+| P1 | Report a PDF as saved only after writing it back to the selected Android document. | PdfCraft tablet2 waits for the document provider to complete the write. A rejected write leaves changes marked as unsaved. Other editors still need the same workflow tested. |
+| P2 | Improve touch targets, keyboard handling, rotation and multi-window support. | In progress. PdfCraft 0.9.2-tablet2 has larger primary controls and scrollable toolbars for narrow windows. Other dialogs and editors still need work. The target is at least 48 dp, following [Android accessibility guidance](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views). |
+| P2 | Measure startup time, memory use, redraws and power consumption with large documents, previews and background tasks. | Profiling on the Tab S9 is still pending. There are no measured speed or battery savings yet. |
+| P2 | Reduce native library size and measure the impact on filters and exports. | The APKs total 470.11 MiB. Nearly all of that comes from `.so` files, including embedded data. Changing icons alone would have little impact. PhotoCraft and VectorCraft already use ThinLTO and one codegen unit. Further changes need benchmarks. |
+| P2 | Finish testing saves, S Pen input, audio and resuming from the background in all 12 editors. Automate release checks. | Gestures were tested in five editors on an emulator. Physical tablet tests and complete workflows are still pending. |
 
-Snížení počtu dotazů z 26 na 13 při vykreslení 13 karet je vlastnost upraveného kódu, nikoli tvrzení o dvojnásobné rychlosti celé aplikace. První etapa změnila Craft Hub; druhá upravuje tabletové lišty PdfCraftu a odstraňuje kopírování názvů všech stránek při každém snímku. Ostatních 11 editorů zůstává ve vydání `touch1`.
+Rendering 13 cards now takes 13 package queries instead of 26. The effect on overall app speed has not been measured. The first round of changes focused on Craft Hub. The second updated the PdfCraft tablet toolbars and stopped copying all page labels on every frame. The other 11 editors remain on `touch1`.
 
-## Obsah
+## What's included
 
-**PdfCraft 0.9.2-tablet2:** větší záložky, zavírací tlačítka a hlavní nástroje; posuvná lišta režimů a spodní navigace dokumentu. V úzkém okně posuňte lištu prstem, abyste dosáhli na další nástroje. Číslo stránky i procento zoomu lze zadat přímo. [Změny a sestavení](android-port/README.md).
+**PdfCraft 0.9.2-tablet2** adds larger tabs, close buttons and primary tools, a scrollable mode bar and document navigation at the bottom. In a narrow window, swipe along the toolbar to reach more tools. You can enter a page number or zoom percentage directly. [Changes and build instructions](android-port/README.md).
 
-Součástí aktualizace je oprava ukládání zpět do Android dokumentů: úspěch se hlásí až po zápisu do zvoleného cíle. Vlastnosti PDF a některé další desktopové dialogy stále potřebují úpravu pro úzké okno.
+This update also fixes saving back to Android documents. PdfCraft reports success only after writing to the selected destination. The PDF properties dialog and some other desktop dialogs still need work in narrow windows.
 
-Vydání **touch1** sjednocuje ovládání prsty ve všech 12 aplikacích: jeden prst posouvá obsah, podržení přibližně půl sekundy a tažení označuje nebo používá zvolený nástroj. Dva prsty současně přibližují a posouvají. Krátká klepnutí a okamžitá práce S Penem zůstávají zachované. Aktualizujte přes **Obnovit → Aktualizovat vše**. [Podrobnosti úpravy a zdrojové patche](android-port/README.md).
+The **touch1** release brings the same gestures to all 12 editors. Pan with one finger. Hold for about half a second and drag to select content or use the active tool. Use two fingers to zoom and pan at the same time. Short taps and immediate S Pen input still work. Choose **Refresh → Update all** to update. [Implementation details and source patches](android-port/README.md).
 
-CADCraft, DeckCraft, DesignCraft, EffectCraft, FilmCraft, GridCraft, LightCraft, PdfCraft, PhotoCraft, SoundCraft, VectorCraft a WordCraft. Tyto aplikace jsou experimentální komunitní ARM64 porty. Jejich funkčnost a dotykové ovládání je potřeba ověřit na konkrétním tabletu; související poznámky jsou v [APK-NOTES.txt](APK-NOTES.txt).
+The suite includes CADCraft, DeckCraft, DesignCraft, EffectCraft, FilmCraft, GridCraft, LightCraft, PdfCraft, PhotoCraft, SoundCraft, VectorCraft and WordCraft. These are experimental community ARM64 ports. Check functionality and touch controls on your own tablet. See [APK-NOTES.txt](APK-NOTES.txt) for details.
 
-Samostatná AI aplikace ArtCraft ani původní desktopový ArtCraft Launcher nemají v této sadě Android APK. Craft Hub je samostatná nativní Android implementace role launcheru, inspirovaná [ArtCraft Launcherem](https://github.com/storytold/craft-launcher); nepoužívá jeho chráněné logo a není oficiálním produktem ArtCraft týmu. Zachovává styl a povolené ikony jednotlivých aplikací.
+The standalone ArtCraft AI app and the original desktop ArtCraft Launcher have no Android APK in this suite. Craft Hub is an independent native Android launcher inspired by [ArtCraft Launcher](https://github.com/storytold/craft-launcher). It retains the visual style and permitted app icons, excludes the protected ArtCraft logo and has no official affiliation with the ArtCraft team.
 
-## Jak vznikají aktualizace
+## How updates work
 
-Launcher aktualizuje **publikované APK**. Sám nekompiluje nové Git zdroje. Správce nejprve sestaví nové APK, zvýší jejich `versionCode`, aktualizuje katalog pomocí přiloženého nástroje a odešle APK spolu s katalogem do `main`. Další kontrola v launcheru pak nabídne nové verze.
+Craft Hub updates apps from **published APKs**. It does not compile source code from Git. The maintainer builds the new APKs, increments their `versionCode`, updates the catalog with the included tool and publishes the APKs and catalog together on `main`. Craft Hub offers the new versions at its next check.
 
-- [Postup sestavení a publikování](BUILDING.md)
-- [Katalog a přesné kontrolní součty](catalog.json)
-- [Revize zdrojů sestavených aplikací](sources.json)
-- [Výsledky ověření a rozsah testů](VALIDATION.md)
-- [Licence a původ použitých prvků](ATTRIBUTION.md)
+- [Build and publication guide](BUILDING.md)
+- [Catalog and exact checksums](catalog.json)
+- [Source revisions for the distributed apps](sources.json)
+- [Verification results and test coverage](VALIDATION.md)
+- [Licenses and attribution](ATTRIBUTION.md)
 
-V nastavení **Zdroj** lze vybrat jiný veřejný GitHub repozitář se stejným formátem katalogu ve větvi `main`. APK musí být podepsané stejným důvěryhodným klíčem jako tato sada. Přenos probíhá přes HTTPS; před instalací se ověřuje velikost, SHA-256, identifikátor balíčku, číselná verze a podpis. Návrat na starší verzi se nenabízí. Jinak podepsané instalace se automaticky neodinstalovávají a jejich data se nemažou.
+In **Source**, you can choose a different public GitHub repository with the same catalog format on its `main` branch. Its APKs must use the same trusted signing key as this suite. Craft Hub downloads over HTTPS and verifies file size, SHA-256, package ID, version code and signature before installation. It never offers downgrades. If an installed app has a different signature, Craft Hub leaves the app and its data intact.
 
-Otisk veřejného podpisového certifikátu SHA-256: `f28bb27cd24137bb5f89af5dc377c6f67dbf214e9b9f5125b7fb14af1bce536e`.
-Soukromý podpisový klíč ani heslo nejsou součástí repozitáře.
+The SHA-256 fingerprint of the public signing certificate is `f28bb27cd24137bb5f89af5dc377c6f67dbf214e9b9f5125b7fb14af1bce536e`.
+The repository contains neither the private signing key nor its password.
